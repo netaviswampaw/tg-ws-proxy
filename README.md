@@ -17,9 +17,9 @@
 >
 > ### 🎉 Поддержать меня
 >
-> **USDT (TRC20)**: `TXPnKs2Ww1RD8JN6nChFUVmi5r2hqrWjuu`  
-> **BTC**: `bc1qr8vd6jelkyyry3m4mq6z5txdx4pl856fu6ss0w`  
-> **ETH**: `0x1417878fdc5047E670a77748B34819b9A49C72F1`  
+> **USDT (TRC20)**: `THCoghAnqCdY8E8fDiLrCVyUc1mYS8nvu1`  
+> **BTC**: `bc1qkxg880th3de0jrnu0lzj8ht5zy5edmhzj96zf0`  
+> **ETH**: `0x93a8D618cc7393ed7EAa2d76a9Dcc72dA4db3d15`  
 
 # TG WS Proxy
 
@@ -135,4 +135,4 @@ Telegram Desktop → MTProto Proxy (127.0.0.1:1443) → WebSocket → Telegram D
 
 TG WS Proxy скачать, TG WS Proxy 1.12.0, tg-ws-proxy, прокси для Telegram, MTProto прокси, Telegram без VPN, Telegram не грузит фото и видео, обход блокировок Telegram, ускорение Telegram, WebSocket прокси, Cloudflare прокси, DPI bypass.
 
-_Обновлено: 21 December 2026_
+_Обновлено: 26 December 2026_
