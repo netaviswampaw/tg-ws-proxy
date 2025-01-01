@@ -33,3 +33,5 @@ TG WS Proxy скачать, TG WS Proxy 1.12.0, tg-ws-proxy, прокси для
 ## Теги
 
 `telegram` `telegram-proxy` `telegram-unblock` `telegram-bypass` `telegram-windows` `telegram-desktop` `telegram-2026` `tg-ws-proxy` `tgwsproxy` `tg-ws` `mtproto` `mtproto-proxy` `mtproto-proxy-server` `websocket` `websocket-proxy` `cloudflare` `dpi-bypass` `zapret` `goodbyedpi` `windows`
+
+_Обновлено: 21 December 2026_

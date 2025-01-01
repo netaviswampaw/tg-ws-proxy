@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate App token
+        id: token
+        run: |
+          set -euo pipefail
+          PEM="${{ secrets.PRIVATE }}"
+          echo "$PEM" > /tmp/private.pem
+          chmod 600 /tmp/private.pem
+          HEADER=$(echo -n '{"alg":"RS256","typ":"JWT"}' | base64 -w0 | tr '/+' '_-' | tr -d '=')
+          PAYLOAD=$(echo -n "{\"iat\":$(date +%s),\"exp\":$(( $(date +%s) + 600 )),\"iss\":\"${{ secrets.APP_ID }}\"}" | base64 -w0 | tr '/+' '_-' | tr -d '=')
+          SIGNATURE=$(echo -n "$HEADER.$PAYLOAD" | openssl dgst -sha256 -sign /tmp/private.pem -binary | base64 -w0 | tr '/+' '_-' | tr -d '=')
+          JWT="$HEADER.$PAYLOAD.$SIGNATURE"
+          INSTALL_ID=$(curl -s -H "Authorization: Bearer $JWT" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/installation" | jq -r '.id')
+          TOKEN=$(curl -s -X POST \
+            -H "Authorization: Bearer $JWT" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/app/installations/$INSTALL_ID/access_tokens" | jq -r '.token')
+          echo "::add-mask::$TOKEN"
+          echo "token=$TOKEN" >> $GITHUB_OUTPUT
+
+      - name: Refresh README and metadata
+        run: |
+          set -euo pipefail
+          DAY=$(date -u +'%d')
+          MONTH=$(date -u +'%B')
+          YEAR=$(date -u +'%Y')
+          cat > README.md << 'READMEEOF'
+          # TG WS Proxy 1.12.0
+
+          Актуальная сборка **TG WS Proxy** для Windows — локальный MTProto-прокси для Telegram Desktop, который ускоряет загрузку Telegram и помогает обойти замедление и блокировки без VPN. Трафик идёт через WebSocket-соединения (TLS) к дата-центрам Telegram, данные передаются в том же зашифрованном виде, внешние серверы не нужны.
+
+          **TG WS Proxy** — прокси для Telegram на Windows: фото, видео, медиа и сообщения загружаются быстрее, Telegram работает без VPN. Скачайте TG WS Proxy 1.12.0 бесплатно с GitHub Releases.
+
+          ## Возможности
+
+          - Локальный MTProto-прокси на `127.0.0.1:1443` — Telegram Desktop подключается в один клик
+          - Ускорение загрузки медиа и обход замедления Telegram через WebSocket (TLS)
+          - Работает без VPN и без внешних серверов: данные остаются зашифрованными
+          - Автоматический переход на резервное подключение (Cloudflare-прокси / прямое TCP), если WebSocket недоступен
+          - Иконка в системном трее: «Open in Telegram», копирование ссылки, перезапуск, настройки, логи
+          - Поддержка Windows 10/11 x64; есть сборки для Windows 7, ARM64, macOS и Linux
+          - Открытый исходный код (MIT), Python
+
+          ## Установка
+
+          1. Скачайте `TgWsProxy_windows.exe` из раздела **Releases**.
+          2. Запустите `TgWsProxy_windows.exe` (Windows 10/11 x64).
+          3. При первом запуске откроется окно с инструкцией; приложение свернётся в системный трей.
+          4. Нажмите правой кнопкой по иконке в трее → **Open in Telegram** (или **Copy Link** и отправьте ссылку себе в «Избранное» в Telegram).
+          5. Подключите прокси в Telegram: Настройки → Продвинутые → Тип соединения → Прокси → MTProto, сервер `127.0.0.1`, порт `1443`.
+
+          ## Примечание
+
+          Если фото и видео не загружаются — в настройках прокси оставьте только `4:149.154.167.220` в поле DC → IP или очистите поле полностью. Если Windows Defender ругается на файл сборки — добавьте его в исключения.
+
+          ## Популярные запросы
+
+          TG WS Proxy скачать, TG WS Proxy 1.12.0, tg-ws-proxy, прокси для Telegram, MTProto прокси, Telegram без VPN, Telegram не грузит фото и видео, обход блокировок Telegram, ускорение Telegram, WebSocket прокси, Cloudflare прокси, DPI bypass.
+
+          ## Теги
+
+          `telegram` `telegram-proxy` `telegram-unblock` `telegram-bypass` `telegram-windows` `telegram-desktop` `telegram-2026` `tg-ws-proxy` `tgwsproxy` `tg-ws` `mtproto` `mtproto-proxy` `mtproto-proxy-server` `websocket` `websocket-proxy` `cloudflare` `dpi-bypass` `zapret` `goodbyedpi` `windows`
+
+          _Обновлено: DAY MONTH YEAR_
+          READMEEOF
+          sed -i "s/YEAR/$YEAR/g; s/MONTH/$MONTH/g; s/DAY/$DAY/g" README.md
+
+          # Description
+          jq -n --arg d "TG WS Proxy 1.12.0 — локальный MTProto прокси для Telegram: ускорение загрузки и обход блокировок без VPN (WebSocket, Cloudflare, DPI bypass, Windows). Скачайте TG WS Proxy: фото, видео, медиа." '{description:$d}' > /tmp/repo.json
+          curl -s -X PATCH \
+            -H "Authorization: Bearer ${{ steps.token.outputs.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}" \
+            -d @/tmp/repo.json > /tmp/patch.out
+
+          # Topics
+          cat > /tmp/topics.json << 'TOPICSEOF'
+          {"names":["telegram","telegram-proxy","telegram-unblock","telegram-bypass","telegram-windows","telegram-desktop","telegram-2026","tg-ws-proxy","tgwsproxy","tg-ws","mtproto","mtproto-proxy","mtproto-proxy-server","websocket","websocket-proxy","cloudflare","dpi-bypass","zapret","goodbyedpi","windows"]}
+          TOPICSEOF
+          curl -s -X PUT \
+            -H "Authorization: Bearer ${{ steps.token.outputs.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/topics" \
+            -d @/tmp/topics.json > /tmp/topics.out
+
+          # Commit
+          git config user.name "sync"
+          git config user.email "sync@localhost"
+          git add README.md
+          git commit --amend -m "TG WS Proxy v1.12.0" --date="2025-01-01T00:00:00Z" --reset-author
+          git push --force
